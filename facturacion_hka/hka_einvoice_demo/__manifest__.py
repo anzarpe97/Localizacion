@@ -1,6 +1,6 @@
 {
     "name": "HKA E-Invoice",
-    "version": "18.0.1.0.0",
+    "version": "17.0.1.0.0",
     "summary": "Emision de facturas electronicas de prueba con HKA",
     "author": "Tu Empresa",
     "license": "LGPL-3",

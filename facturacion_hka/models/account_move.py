@@ -24,6 +24,7 @@ class AccountMove(models.Model):
         [
             ("draft", "No enviado"),
             ("sent", "Enviado"),
+            ("annulled", "Anulado"),
             ("error", "Con error"),
         ],
         string="Estado HKA",
@@ -41,6 +42,18 @@ class AccountMove(models.Model):
     hka_pdf_filename = fields.Char(string="Nombre PDF HKA", copy=False)
     hka_reference_reason = fields.Char(string="Motivo HKA", copy=False)
     hka_email_sent = fields.Boolean(string="Correo HKA Enviado", default=False, copy=False)
+    hka_annulment_reason = fields.Char(string="Motivo Anulación HKA", copy=False)
+    hka_annulment_date = fields.Datetime(string="Fecha Anulación HKA", copy=False)
+    hka_partner_vat = fields.Char(related="partner_id.vat", string="RIF / Cédula", readonly=True)
+    hka_affected_move_id = fields.Many2one(
+        "account.move",
+        string="Factura Afectada",
+        compute="_compute_hka_affected_move_id",
+    )
+
+    def _compute_hka_affected_move_id(self):
+        for move in self:
+            move.hka_affected_move_id = move._hka_get_reference_move() or False
 
     def _hka_control_field_name(self):
         """Campo de Odoo donde se guarda el Nro. de Control fiscal (v18: nro_ctrl de l10n_ve_full;
@@ -992,3 +1005,137 @@ class AccountMove(models.Model):
             if not getattr(move, 'islr_wh_doc_id', False):
                 raise UserError(_("La factura no tiene una retención de ISLR asociada."))
             return move.islr_wh_doc_id.action_send_hka_wh_islr()
+
+    def action_print_hka_pdf(self):
+        """Descarga (si hace falta) y abre/imprime el PDF fiscal de HKA."""
+        self.ensure_one()
+        if self.hka_state not in ("sent", "annulled") or not self.hka_document_number:
+            raise UserError(_("El documento debe estar emitido en HKA para imprimir su PDF."))
+        if not self.hka_pdf_file:
+            self.action_download_hka_pdf()
+        filename = self.hka_pdf_filename or ("HKA_%s.pdf" % self.hka_document_number)
+        return {
+            "type": "ir.actions.act_url",
+            "url": "/web/content/account.move/%s/hka_pdf_file/%s?download=true" % (self.id, filename),
+            "target": "self",
+        }
+
+    def action_open_account_move(self):
+        """Atajo para abrir el documento en su vista contable estándar."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.name or _("Factura"),
+            "res_model": "account.move",
+            "res_id": self.id,
+            "view_mode": "form",
+            "view_id": self.env.ref("account.view_move_form").id,
+            "target": "current",
+        }
+
+    def action_open_annulment_wizard(self):
+        """Abre el asistente de anulación en HKA (/api/Anular)."""
+        self.ensure_one()
+        if self.hka_state != "sent" or not self.hka_document_number:
+            raise UserError(_("Solo se pueden anular documentos que estén en estado Enviado en HKA."))
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Anular Documento en HKA"),
+            "res_model": "hka.annulment.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_move_id": self.id,
+                "default_serie": self.company_id.hka_serie or "",
+                "default_tipo_documento": self._hka_get_document_type_code(),
+                "default_numero_documento": self.hka_document_number,
+            },
+        }
+
+    def action_annul_hka_document(self, reason, fecha_anulacion=None, hora_anulacion=None):
+        """Llama a POST /api/Anular para anular el documento electrónico en HKA."""
+        self.ensure_one()
+        if self.hka_state != "sent" or not self.hka_document_number:
+            raise UserError(_("El documento debe estar emitido (Enviado) en HKA para poder anularlo."))
+        if not reason:
+            raise UserError(_("Debe indicar un motivo de anulación."))
+
+        payload = {
+            "serie": self.company_id.hka_serie or "",
+            "tipoDocumento": self._hka_get_document_type_code(),
+            "numeroDocumento": self.hka_document_number,
+            "motivoAnulacion": reason,
+            "fechaAnulacion": fecha_anulacion or self._hka_format_date(fields.Date.context_today(self)),
+            "horaAnulacion": hora_anulacion or self._hka_format_time(),
+        }
+        data = self.company_id.hka_call_endpoint("POST", "api/Anular", payload=payload)
+        code = data.get("codigo")
+        if code not in {0, 200, "0", "00", "200", None}:
+            raise UserError(
+                _("HKA rechazó la anulación (código %s): %s")
+                % (code, data.get("mensaje") or json.dumps(data, ensure_ascii=False))
+            )
+
+        self.write({
+            "hka_state": "annulled",
+            "hka_annulment_reason": reason,
+            "hka_annulment_date": fields.Datetime.now(),
+            "hka_last_message": data.get("mensaje") or _("Documento anulado en HKA."),
+            "hka_response_json": json.dumps(data, indent=2, ensure_ascii=False),
+        })
+        self.message_post(
+            body=_("<b>HKA Anulación Exitosa</b><br/>Motivo: %s<br/>Mensaje: %s")
+            % (reason, data.get("mensaje") or "OK")
+        )
+        return data
+
+    def action_check_hka_status(self):
+        """Consulta el estado del documento en HKA vía POST /api/EstadoDocumento."""
+        self.ensure_one()
+        if not self.hka_document_number and not self.hka_transaction_id:
+            raise UserError(_("El documento no tiene Número de Documento ni Transacción HKA."))
+        payload = {
+            "serie": self.company_id.hka_serie or "",
+            "tipoDocumento": self._hka_get_document_type_code(),
+            "numeroDocumento": self.hka_document_number or "",
+            "transaccionId": self.hka_transaction_id or "",
+        }
+        data = self.company_id.hka_call_endpoint("POST", "api/EstadoDocumento", payload=payload)
+        estado = data.get("estado") or data.get("mensaje") or _("Consultado")
+        self.write({
+            "hka_last_message": "%s: %s" % (_("Estado HKA"), estado),
+            "hka_response_json": json.dumps(data, indent=2, ensure_ascii=False),
+        })
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Estado HKA (%s)") % (self.hka_document_number or self.name),
+                "message": "%s - %s" % (data.get("estado") or "", data.get("mensaje") or ""),
+                "type": "info",
+                "sticky": False,
+            },
+        }
+
+    def action_track_hka_email(self):
+        """Consulta el rastreo de correo del documento vía POST /api/Correo/Rastreo."""
+        self.ensure_one()
+        if not self.hka_document_number:
+            raise UserError(_("El documento no tiene Número de Documento HKA."))
+        payload = {
+            "serie": self.company_id.hka_serie or "",
+            "tipoDocumento": self._hka_get_document_type_code(),
+            "numeroDocumento": self.hka_document_number,
+        }
+        data = self.company_id.hka_call_endpoint("POST", "api/Correo/Rastreo", payload=payload)
+        self.write({"hka_response_json": json.dumps(data, indent=2, ensure_ascii=False)})
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Rastreo Correo HKA"),
+                "message": data.get("mensaje") or json.dumps(data, ensure_ascii=False),
+                "type": "info",
+                "sticky": False,
+            },
+        }

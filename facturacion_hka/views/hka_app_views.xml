@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========================================================= -->
+    <!-- WIZARD DE ANULACIÓN (/api/Anular)                         -->
+    <!-- ========================================================= -->
+    <record id="view_hka_annulment_wizard_form" model="ir.ui.view">
+        <field name="name">hka.annulment.wizard.form</field>
+        <field name="model">hka.annulment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Anular Documento Electrónico en HKA">
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="move_id" readonly="1" invisible="not move_id"/>
+                        <field name="serie"/>
+                        <field name="tipo_documento"/>
+                        <field name="numero_documento"/>
+                    </group>
+                    <group>
+                        <field name="fecha_anulacion"/>
+                        <field name="hora_anulacion"/>
+                        <field name="motivo_anulacion" placeholder="Indique el motivo fiscal de la anulación..."/>
+                    </group>
+                </group>
+                <group string="Respuesta HKA" invisible="not response_json">
+                    <field name="response_json" nolabel="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_annulment" type="object" string="Confirmar Anulación en HKA" class="btn-danger"/>
+                    <button string="Cerrar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hka_annulment_wizard" model="ir.actions.act_window">
+        <field name="name">Anular Documento HKA</field>
+        <field name="res_model">hka.annulment.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- CONSOLA INTEGRAL DE ENDPOINTS SWAGGER                     -->
+    <!-- ========================================================= -->
+    <record id="view_hka_operations_wizard_form" model="ir.ui.view">
+        <field name="name">hka.operations.wizard.form</field>
+        <field name="model">hka.operations.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Consola de Operaciones API HKA">
+                <header>
+                    <field name="operation_group" widget="statusbar" clickable="True"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Parámetros Generales">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="serie"/>
+                            <field name="tipo_documento"/>
+                            <field name="numero_documento"/>
+                            <field name="numero_control" invisible="operation_group not in ('retentions', 'documents')"/>
+                            <field name="transaccion_id" invisible="operation_group != 'documents'"/>
+                        </group>
+                        <group string="Filtros y Datos Adicionales">
+                            <field name="tipo_archivo" invisible="operation_group != 'documents'"/>
+                            <field name="fecha_inicio" invisible="operation_group not in ('documents', 'numerations')"/>
+                            <field name="fecha_fin" invisible="operation_group not in ('documents', 'numerations')"/>
+                            <field name="num_pagina" invisible="operation_group not in ('documents', 'numerations')"/>
+                            <field name="cantidad" invisible="operation_group != 'numerations'"/>
+                            <field name="prefix" invisible="operation_group != 'numerations'"/>
+                            <field name="numero_doc_inicio" invisible="operation_group != 'numerations'"/>
+                            <field name="numero_doc_fin" invisible="operation_group != 'numerations'"/>
+                            <field name="correos" invisible="operation_group != 'mail'" placeholder="cliente@dominio.com, copia@dominio.com"/>
+                            <field name="orden" invisible="operation_group != 'mail'"/>
+                            <field name="total_retencion" invisible="operation_group != 'retentions'"/>
+                            <field name="comentario" invisible="operation_group != 'relations'"/>
+                            <field name="nombre_lote" invisible="operation_group != 'batch'"/>
+                            <field name="archivo_base64" invisible="operation_group != 'batch'"/>
+                        </group>
+                    </group>
+
+                    <!-- BOTONES POR CATEGORÍA -->
+                    <div class="oe_button_box" style="margin-bottom: 12px;">
+                        <!-- Documentos -->
+                        <button name="action_estado_documento" type="object" string="Estado Documento" class="btn-primary me-2"
+                                invisible="operation_group != 'documents'"/>
+                        <button name="action_ultimo_documento" type="object" string="Último Documento" class="btn-secondary me-2"
+                                invisible="operation_group != 'documents'"/>
+                        <button name="action_descarga_archivo" type="object" string="Descargar Archivo (PDF/XML)" class="btn-secondary me-2"
+                                invisible="operation_group != 'documents'"/>
+                        <button name="action_listado_documentos_anulados" type="object" string="Listado Anulados" class="btn-secondary me-2"
+                                invisible="operation_group != 'documents'"/>
+
+                        <!-- Numeraciones -->
+                        <button name="action_consulta_numeraciones" type="object" string="Consultar Numeraciones" class="btn-primary me-2"
+                                invisible="operation_group != 'numerations'"/>
+                        <button name="action_consulta_reservaciones" type="object" string="Consultar Reservaciones" class="btn-secondary me-2"
+                                invisible="operation_group != 'numerations'"/>
+                        <button name="action_listado_asignaciones" type="object" string="Listado Asignaciones" class="btn-secondary me-2"
+                                invisible="operation_group != 'numerations'"/>
+                        <button name="action_asignar_numeraciones" type="object" string="Asignar Numeraciones (JSON)" class="btn-warning me-2"
+                                invisible="operation_group != 'numerations'"/>
+
+                        <!-- Relaciones -->
+                        <button name="action_get_relacion" type="object" string="Consultar Relación (GET)" class="btn-primary me-2"
+                                invisible="operation_group != 'relations'"/>
+                        <button name="action_post_relacion" type="object" string="Relacionar Documentos (POST)" class="btn-secondary me-2"
+                                invisible="operation_group != 'relations'"/>
+                        <button name="action_delete_relacion" type="object" string="Eliminar Relación (DELETE)" class="btn-danger me-2"
+                                invisible="operation_group != 'relations'"/>
+
+                        <!-- Retenciones -->
+                        <button name="action_get_retencion_iva" type="object" string="Consultar Ret. IVA (GET)" class="btn-primary me-2"
+                                invisible="operation_group != 'retentions'"/>
+                        <button name="action_post_retencion_iva" type="object" string="Aplicar Ret. IVA (POST)" class="btn-secondary me-2"
+                                invisible="operation_group != 'retentions'"/>
+                        <button name="action_delete_retencion_iva" type="object" string="Eliminar Ret. IVA (DELETE)" class="btn-danger me-2"
+                                invisible="operation_group != 'retentions'"/>
+                        <button name="action_get_retencion_islr" type="object" string="Consultar Ret. ISLR (GET)" class="btn-primary me-2"
+                                invisible="operation_group != 'retentions'"/>
+                        <button name="action_post_retencion_islr" type="object" string="Aplicar Ret. ISLR (POST)" class="btn-secondary me-2"
+                                invisible="operation_group != 'retentions'"/>
+                        <button name="action_delete_retencion_islr" type="object" string="Eliminar Ret. ISLR (DELETE)" class="btn-danger me-2"
+                                invisible="operation_group != 'retentions'"/>
+
+                        <!-- Correo -->
+                        <button name="action_correo_enviar" type="object" string="Enviar Correo PDF" class="btn-primary me-2"
+                                invisible="operation_group != 'mail'"/>
+                        <button name="action_correo_rastreo" type="object" string="Rastreo Correo" class="btn-secondary me-2"
+                                invisible="operation_group != 'mail'"/>
+                        <button name="action_correo_envia_orden" type="object" string="Enviar Orden Correo" class="btn-secondary me-2"
+                                invisible="operation_group != 'mail'"/>
+                        <button name="action_correo_rastreo_orden" type="object" string="Rastreo Orden" class="btn-secondary me-2"
+                                invisible="operation_group != 'mail'"/>
+
+                        <!-- Lotes -->
+                        <button name="action_facturacion_lote_enviar" type="object" string="Enviar Lote JSON" class="btn-primary me-2"
+                                invisible="operation_group != 'batch'"/>
+                        <button name="action_facturacion_lote_estado" type="object" string="Estado Lote JSON (GET)" class="btn-secondary me-2"
+                                invisible="operation_group != 'batch'"/>
+                        <button name="action_subir_lote" type="object" string="Subir Lote ZIP" class="btn-secondary me-2"
+                                invisible="operation_group != 'batch'"/>
+                        <button name="action_estado_lote" type="object" string="Estado Lote ZIP" class="btn-secondary me-2"
+                                invisible="operation_group != 'batch'"/>
+                        <button name="action_resultado_lote" type="object" string="Resultado Lote CSV" class="btn-secondary me-2"
+                                invisible="operation_group != 'batch'"/>
+
+                        <!-- Emisiones Especiales -->
+                        <button name="action_emision_arc" type="object" string="Emitir Comprobante ARC" class="btn-primary me-2"
+                                invisible="operation_group != 'special'"/>
+                        <button name="action_emision_dnf" type="object" string="Emitir Constancia Recepción DNF" class="btn-secondary me-2"
+                                invisible="operation_group != 'special'"/>
+                    </div>
+
+                    <group string="Archivo Descargado" invisible="not downloaded_file">
+                        <field name="downloaded_filename" invisible="1"/>
+                        <field name="downloaded_file" filename="downloaded_filename" widget="binary"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Respuesta HKA (JSON)">
+                            <field name="response_json" nolabel="1"/>
+                        </page>
+                        <page string="Payload JSON (Avanzado)"
+                              invisible="operation_group not in ('numerations', 'relations', 'retentions', 'batch', 'special')">
+                            <field name="custom_json" nolabel="1" placeholder='{"detalleAsignacion": [...]}'/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hka_operations_wizard" model="ir.actions.act_window">
+        <field name="name">Consola de Operaciones HKA</field>
+        <field name="res_model">hka.operations.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- CONTINGENCIA HKA (/api/Contingencia/*)                    -->
+    <!-- ========================================================= -->
+    <record id="view_hka_contingency_tree" model="ir.ui.view">
+        <field name="name">hka.contingency.document.tree</field>
+        <field name="model">hka.contingency.document</field>
+        <field name="arch" type="xml">
+            <tree string="Documentos de Contingencia HKA">
+                <field name="name"/>
+                <field name="hka_contingency_id"/>
+                <field name="fecha_inicio"/>
+                <field name="fecha_fin"/>
+                <field name="create_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hka_contingency_form" model="ir.ui.view">
+        <field name="name">hka.contingency.document.form</field>
+        <field name="model">hka.contingency.document</field>
+        <field name="arch" type="xml">
+            <form string="Documento de Contingencia HKA">
+                <header>
+                    <button name="action_registrar_contingencia" type="object" string="Registrar Contingencia" class="btn-primary"/>
+                    <button name="action_listado_contingencia" type="object" string="Consultar Listado" class="btn-secondary"/>
+                    <button name="action_descargar_contingencia" type="object" string="Descargar Respaldo" class="btn-secondary"/>
+                    <button name="action_exportar_csv_contingencia" type="object" string="Exportar CSV" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="hka_contingency_id"/>
+                        </group>
+                        <group>
+                            <field name="fecha_inicio"/>
+                            <field name="fecha_fin"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="file_data" filename="file_name" widget="binary" invisible="not file_data"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payload Contingencia (JSON)">
+                            <field name="payload_json" nolabel="1"/>
+                        </page>
+                        <page string="Respuesta HKA (JSON)">
+                            <field name="response_json" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hka_contingency" model="ir.actions.act_window">
+        <field name="name">Contingencia HKA</field>
+        <field name="res_model">hka.contingency.document</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- HISTORIAL API HKA                                         -->
+    <!-- ========================================================= -->
+    <record id="view_hka_api_log_tree" model="ir.ui.view">
+        <field name="name">hka.api.log.tree</field>
+        <field name="model">hka.api.log</field>
+        <field name="arch" type="xml">
+            <tree string="Historial API HKA" create="false" edit="false"
+                  decoration-success="success" decoration-danger="not success">
+                <field name="create_date" string="Fecha"/>
+                <field name="http_method"/>
+                <field name="endpoint"/>
+                <field name="status_code"/>
+                <field name="success"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hka_api_log_form" model="ir.ui.view">
+        <field name="name">hka.api.log.form</field>
+        <field name="model">hka.api.log</field>
+        <field name="arch" type="xml">
+            <form string="Detalle Llamada API HKA" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <field name="create_date"/>
+                        <field name="company_id"/>
+                        <field name="http_method"/>
+                        <field name="endpoint"/>
+                        <field name="status_code"/>
+                        <field name="success"/>
+                    </group>
+                    <notebook>
+                        <page string="Request">
+                            <field name="request_json" nolabel="1"/>
+                        </page>
+                        <page string="Response">
+                            <field name="response_json" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hka_api_log" model="ir.actions.act_window">
+        <field name="name">Historial API HKA</field>
+        <field name="res_model">hka.api.log</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- ACCIONES PRINCIPALES DE LA APP FACTURACIÓN HKA            -->
+    <!-- ========================================================= -->
+    <record id="action_hka_issued_invoices" model="ir.actions.act_window">
+        <field name="name">Documentos Emitidos HKA</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('move_type', 'in', ('out_invoice', 'out_refund')), ('hka_state', '!=', 'draft')]</field>
+        <field name="search_view_id" ref="facturacion_hka.view_hka_issued_move_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('facturacion_hka.view_hka_issued_move_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('facturacion_hka.view_hka_issued_move_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay documentos emitidos a The Factory HKA todavía.
+            </p>
+            <p>
+                Aquí aparecerán las facturas, notas de crédito y notas de débito enviadas a la imprenta digital.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_hka_issued_pickings" model="ir.actions.act_window">
+        <field name="name">Guías de Despacho Emitidas HKA</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('hka_guia_state', '!=', 'draft')]</field>
+    </record>
+
+    <!-- Configuración movida al menú principal de HKA -->
+    <record id="action_hka_config_settings" model="ir.actions.act_window">
+        <field name="name">Ajustes HKA</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'facturacion_hka', 'bin_size': False}</field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- MENÚ PRINCIPAL DE APLICACIÓN                              -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_hka_root"
+              name="Facturación HKA"
+              sequence="45"
+              web_icon="facturacion_hka,static/description/icon.png"
+              groups="facturacion_hka.group_hka_allow_view"/>
+
+    <menuitem id="menu_hka_documents"
+              name="Documentos Emitidos"
+              parent="menu_hka_root"
+              sequence="10"/>
+
+    <menuitem id="menu_hka_issued_invoices"
+              name="Facturas / NC / ND Emitidas"
+              parent="menu_hka_documents"
+              action="action_hka_issued_invoices"
+              sequence="10"/>
+
+    <menuitem id="menu_hka_issued_pickings"
+              name="Guías de Despacho HKA"
+              parent="menu_hka_documents"
+              action="action_hka_issued_pickings"
+              sequence="20"/>
+
+    <menuitem id="menu_hka_operations"
+              name="Operaciones HKA"
+              parent="menu_hka_root"
+              sequence="20"/>
+
+    <menuitem id="menu_hka_annulment"
+              name="Anular Documento"
+              parent="menu_hka_operations"
+              action="action_hka_annulment_wizard"
+              groups="facturacion_hka.group_hka_allow_emission"
+              sequence="10"/>
+
+    <menuitem id="menu_hka_console"
+              name="Consola de Endpoints HKA"
+              parent="menu_hka_operations"
+              action="action_hka_operations_wizard"
+              sequence="20"/>
+
+    <menuitem id="menu_hka_contingency"
+              name="Contingencia"
+              parent="menu_hka_operations"
+              action="action_hka_contingency"
+              sequence="30"/>
+
+    <menuitem id="menu_hka_config"
+              name="Configuración"
+              parent="menu_hka_root"
+              sequence="90"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_hka_settings"
+              name="Ajustes HKA"
+              parent="menu_hka_config"
+              action="action_hka_config_settings"
+              sequence="10"/>
+
+    <menuitem id="menu_hka_api_log"
+              name="Historial API HKA"
+              parent="menu_hka_config"
+              action="action_hka_api_log"
+              sequence="20"/>
+</odoo>

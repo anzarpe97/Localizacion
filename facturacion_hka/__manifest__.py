@@ -1,7 +1,8 @@
 {
-    "name": "HKA E-Invoice",
-    "version": "17.0.1.0.0",
-    "summary": "Emision de facturas electronicas de prueba con HKA",
+    "name": "Facturación Electrónica HKA",
+    "version": "17.0.2.0.0",
+    "category": "Accounting/Localizations",
+    "summary": "Emisión, consulta, anulación y gestión integral de documentos electrónicos con The Factory HKA",
     "author": "Tu Empresa",
     "license": "LGPL-3",
     "depends": [
@@ -13,11 +14,13 @@
     ],
     "data": [
         "security/hka_security.xml",
+        "security/ir.model.access.csv",
         "views/res_company_views.xml",
         "views/res_partner_views.xml",
         "views/account_move_views.xml",
-        "views/stock_picking_views.xml"
+        "views/stock_picking_views.xml",
+        "views/hka_app_views.xml",
     ],
     "installable": True,
-    "application": False,
+    "application": True,
 }

@@ -71,23 +71,74 @@ class ResCompany(models.Model):
             _HKA_TOKEN_CACHE[cache_key] = (token, time.monotonic() + _HKA_TOKEN_TTL_SECONDS)
         return token
 
-    def hka_post(self, path, payload, timeout=None):
-        """Envía POST a HKA reutilizando sesión HTTPS y token cacheado, reintentando 1 vez si expira (401)."""
+    def hka_request(self, method, path, payload=None, params=None, timeout=None):
+        """Envía petición HTTP (GET/POST/DELETE) a HKA reutilizando sesión y token cacheado, reintentando 1 vez en 401."""
         self.ensure_one()
         endpoint = "%s/%s" % (self.hka_api_url.rstrip("/"), path.lstrip("/"))
         req_timeout = timeout or self.hka_timeout or 30
+        http_method = (method or "POST").upper()
 
         token = self.hka_get_token()
         headers = {
             "Authorization": "Bearer %s" % token,
             "Content-Type": "application/json",
         }
-        response = _HKA_SESSION.post(endpoint, headers=headers, json=payload, timeout=req_timeout)
+        req_kwargs = {"headers": headers, "timeout": req_timeout}
+        if params:
+            req_kwargs["params"] = params
+        if payload is not None:
+            req_kwargs["json"] = payload
+
+        response = _HKA_SESSION.request(http_method, endpoint, **req_kwargs)
         if response.status_code == 401:
             token = self.hka_get_token(force_refresh=True)
             headers["Authorization"] = "Bearer %s" % token
-            response = _HKA_SESSION.post(endpoint, headers=headers, json=payload, timeout=req_timeout)
+            response = _HKA_SESSION.request(http_method, endpoint, **req_kwargs)
         return response
+
+    def hka_post(self, path, payload, timeout=None):
+        """Envía POST a HKA reutilizando sesión HTTPS y token cacheado, reintentando 1 vez si expira (401)."""
+        return self.hka_request("POST", path, payload=payload, timeout=timeout)
+
+    def hka_call_endpoint(self, method, path, payload=None, params=None, timeout=None, log_call=True):
+        """Ejecuta un endpoint HKA, valida respuesta JSON y registra historial en hka.api.log."""
+        self.ensure_one()
+        try:
+            response = self.hka_request(method, path, payload=payload, params=params, timeout=timeout)
+        except requests.RequestException as exc:
+            if log_call and "hka.api.log" in self.env:
+                self.env["hka.api.log"].sudo().create({
+                    "company_id": self.id,
+                    "http_method": (method or "POST").upper(),
+                    "endpoint": path,
+                    "request_json": json.dumps(payload or params or {}, indent=2, ensure_ascii=False),
+                    "response_json": str(exc),
+                    "status_code": 0,
+                    "success": False,
+                })
+            raise UserError(_("Error de conexión con HKA (%s): %s") % (path, exc)) from exc
+
+        try:
+            data = response.json() if response.text else {}
+        except ValueError:
+            data = {"raw": response.text}
+
+        ok = 200 <= response.status_code < 300
+        if log_call and "hka.api.log" in self.env:
+            self.env["hka.api.log"].sudo().create({
+                "company_id": self.id,
+                "http_method": (method or "POST").upper(),
+                "endpoint": path,
+                "request_json": json.dumps(payload if payload is not None else (params or {}), indent=2, ensure_ascii=False),
+                "response_json": json.dumps(data, indent=2, ensure_ascii=False) if isinstance(data, (dict, list)) else str(data),
+                "status_code": response.status_code,
+                "success": ok,
+            })
+
+        if not ok:
+            msg = data.get("mensaje") if isinstance(data, dict) else response.text
+            raise UserError(_("HKA devolvió HTTP %s en %s:\n%s") % (response.status_code, path, msg or response.text))
+        return data
 
 
 class ResConfigSettings(models.TransientModel):

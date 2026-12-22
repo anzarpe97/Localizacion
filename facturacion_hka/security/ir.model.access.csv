@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hka_api_log_view,hka.api.log.view,model_hka_api_log,facturacion_hka.group_hka_allow_view,1,0,0,0
+access_hka_api_log_system,hka.api.log.system,model_hka_api_log,base.group_system,1,1,1,1
+access_hka_annulment_wizard,hka.annulment.wizard.emission,model_hka_annulment_wizard,facturacion_hka.group_hka_allow_emission,1,1,1,1
+access_hka_operations_wizard_view,hka.operations.wizard.view,model_hka_operations_wizard,facturacion_hka.group_hka_allow_view,1,1,1,1
+access_hka_contingency_document_view,hka.contingency.document.view,model_hka_contingency_document,facturacion_hka.group_hka_allow_view,1,0,0,0
+access_hka_contingency_document_emission,hka.contingency.document.emission,model_hka_contingency_document,facturacion_hka.group_hka_allow_emission,1,1,1,1

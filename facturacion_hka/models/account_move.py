@@ -1052,18 +1052,19 @@ class AccountMove(models.Model):
             },
         }
 
-    def action_annul_hka_document(self, reason, fecha_anulacion=None, hora_anulacion=None):
+    def action_annul_hka_document(self, reason, fecha_anulacion=None, hora_anulacion=None, serie=None, numero_documento=None):
         """Llama a POST /api/Anular para anular el documento electrónico en HKA."""
         self.ensure_one()
-        if self.hka_state != "sent" or not self.hka_document_number:
+        doc_number = numero_documento or self.hka_document_number
+        if self.hka_state != "sent" or not doc_number:
             raise UserError(_("El documento debe estar emitido (Enviado) en HKA para poder anularlo."))
         if not reason:
             raise UserError(_("Debe indicar un motivo de anulación."))
 
         payload = {
-            "serie": self.company_id.hka_serie or "",
+            "serie": (self.company_id.hka_serie or "") if serie is None else (serie or ""),
             "tipoDocumento": self._hka_get_document_type_code(),
-            "numeroDocumento": self.hka_document_number,
+            "numeroDocumento": doc_number,
             "motivoAnulacion": reason,
         }
         if fecha_anulacion:

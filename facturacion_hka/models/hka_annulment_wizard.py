@@ -60,6 +60,8 @@ class HkaAnnulmentWizard(models.TransientModel):
                 reason=reason,
                 fecha_anulacion=fecha_str,
                 hora_anulacion=self.hora_anulacion,
+                serie=self.serie or "",
+                numero_documento=self.numero_documento,
             )
             return {"type": "ir.actions.act_window_close"}
 

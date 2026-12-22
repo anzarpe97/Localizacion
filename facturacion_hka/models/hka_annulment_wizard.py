@@ -40,14 +40,11 @@ class HkaAnnulmentWizard(models.TransientModel):
     motivo_anulacion = fields.Text(string="Motivo de Anulación", required=True)
     fecha_anulacion = fields.Date(
         string="Fecha de Anulación",
-        default=fields.Date.context_today,
-        required=True,
+        help="Opcional. Si se deja vacío, HKA usa la fecha actual del servidor (hora Caracas).",
     )
     hora_anulacion = fields.Char(
         string="Hora de Anulación",
-        default=lambda self: self.env["account.move"]._hka_format_time(),
-        required=True,
-        help="Formato hh:mm:ss am/pm",
+        help="Opcional. Formato hh:mm:ss am/pm. Si se deja vacío, HKA usa la hora actual del servidor.",
     )
     response_json = fields.Text(string="Respuesta HKA", readonly=True)
 
@@ -71,9 +68,11 @@ class HkaAnnulmentWizard(models.TransientModel):
             "tipoDocumento": self.tipo_documento,
             "numeroDocumento": self.numero_documento,
             "motivoAnulacion": reason,
-            "fechaAnulacion": fecha_str,
-            "horaAnulacion": self.hora_anulacion,
         }
+        if fecha_str:
+            payload["fechaAnulacion"] = fecha_str
+        if self.hora_anulacion:
+            payload["horaAnulacion"] = self.hora_anulacion
         data = self.company_id.hka_call_endpoint("POST", "api/Anular", payload=payload)
         self.response_json = json.dumps(data, indent=2, ensure_ascii=False)
         return {

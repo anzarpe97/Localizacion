@@ -1065,16 +1065,21 @@ class AccountMove(models.Model):
             "tipoDocumento": self._hka_get_document_type_code(),
             "numeroDocumento": self.hka_document_number,
             "motivoAnulacion": reason,
-            "fechaAnulacion": fecha_anulacion or self._hka_format_date(fields.Date.context_today(self)),
-            "horaAnulacion": hora_anulacion or self._hka_format_time(),
         }
+        if fecha_anulacion:
+            payload["fechaAnulacion"] = fecha_anulacion
+        if hora_anulacion:
+            payload["horaAnulacion"] = hora_anulacion
+
         data = self.company_id.hka_call_endpoint("POST", "api/Anular", payload=payload)
         code = data.get("codigo")
         if code not in {0, 200, "0", "00", "200", None}:
-            raise UserError(
-                _("HKA rechazó la anulación (código %s): %s")
-                % (code, data.get("mensaje") or json.dumps(data, ensure_ascii=False))
-            )
+            validaciones = data.get("validaciones") or []
+            val_text = "\n".join(str(v) for v in validaciones) if isinstance(validaciones, list) else str(validaciones)
+            detail = data.get("mensaje") or json.dumps(data, ensure_ascii=False)
+            if val_text:
+                detail = "%s\nValidaciones:\n%s" % (detail, val_text)
+            raise UserError(_("HKA rechazó la anulación (código %s): %s") % (code, detail))
 
         self.write({
             "hka_state": "annulled",

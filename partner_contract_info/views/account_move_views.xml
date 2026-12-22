@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de formulario para account.move - Información de Contrato -->
+    <record id="account_move_view_form_contract_info" model="ir.ui.view">
+        <field name="name">account.move.view.form.contract.info</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <!-- Agregar campo invisible para verificar si el partner requiere contrato -->
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="partner_requires_contract" invisible="1"/>
+                <field name="contract_number" invisible="1"/>
+                <field name="order_number" invisible="1"/>
+                <field name="provider_number" invisible="1"/>
+                <field name="contract_date_from" invisible="1"/>
+                <field name="contract_date_to" invisible="1"/>
+                <field name="contract_hes" invisible="1"/>
+                <field name="contract_acta" invisible="1"/>
+            </xpath>
+
+            <!-- Nueva pestaña "Contrato" dentro del notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Contrato" invisible="not partner_requires_contract or move_type != 'out_invoice'">
+                    <group>
+                        <group string="Datos del Contrato (Cliente)">
+                            <field name="contract_number" readonly="1"/>
+                            <field name="order_number" readonly="1"/>
+                            <field name="provider_number" readonly="1"/>
+                        </group>
+                        <group string="Datos Específicos de Factura">
+                            <field name="contract_date_from"/>
+                            <field name="contract_date_to"/>
+                            <field name="contract_hes"/>
+                            <field name="contract_acta"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo> 

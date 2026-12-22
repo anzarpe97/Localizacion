@@ -7,8 +7,8 @@ from odoo.exceptions import UserError
 
 HKA_DOC_TYPES = [
     ("01", "01 - Factura"),
-    ("02", "02 - Nota de Débito"),
-    ("03", "03 - Nota de Crédito"),
+    ("02", "02 - Nota de Crédito"),
+    ("03", "03 - Nota de Débito"),
     ("04", "04 - Guía de Despacho / Orden de Entrega"),
     ("05", "05 - Comprobante Retención IVA"),
     ("06", "06 - Comprobante Retención ISLR"),

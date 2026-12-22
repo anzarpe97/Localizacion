@@ -27,7 +27,7 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app string="HKA" name="hka_einvoice_demo" groups="base.group_system">
+                <app string="HKA" name="facturacion_hka" groups="base.group_system">
                     <block title="Facturacion Electronica HKA (Demo)">
                         <setting string="URL API">
                             <field name="hka_api_url"/>

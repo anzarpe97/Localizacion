@@ -19,7 +19,7 @@
         <record id="group_hka_allow_emission" model="res.groups">
             <field name="name">Permitir Emisión</field>
             <field name="category_id" ref="module_category_hka"/>
-            <field name="implied_ids" eval="[(4, ref('hka_einvoice_demo.group_hka_allow_view'))]"/>
+            <field name="implied_ids" eval="[(4, ref('facturacion_hka.group_hka_allow_view'))]"/>
             <field name="comment">Permite al usuario visualizar botones y acciones para emitir documentos a HKA.</field>
         </record>
     </data>

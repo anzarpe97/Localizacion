@@ -12,31 +12,31 @@
                         type="object"
                         string="Emitir y Enviar Factura"
                         class="btn-primary"
-                        groups="hka_einvoice_demo.group_hka_allow_emission"
+                        groups="facturacion_hka.group_hka_allow_emission"
                         invisible="move_type != 'out_invoice' or debit_origin_id or state != 'posted'"/>
                 <button name="action_send_hka_debit_demo"
                         type="object"
                         string="Emitir y Enviar NDD"
                         class="btn-secondary"
-                        groups="hka_einvoice_demo.group_hka_allow_emission"
+                        groups="facturacion_hka.group_hka_allow_emission"
                         invisible="move_type != 'out_invoice' or not debit_origin_id or state != 'posted'"/>
                 <button name="action_send_hka_demo"
                         type="object"
                         string="Emitir y Enviar NDC"
                         class="btn-secondary"
-                        groups="hka_einvoice_demo.group_hka_allow_emission"
+                        groups="facturacion_hka.group_hka_allow_emission"
                         invisible="move_type != 'out_refund' or state != 'posted'"/>
                 <button name="action_resend_hka_email"
                         type="object"
                         string="Reenviar Correo HKA"
                         class="btn-secondary"
-                        groups="hka_einvoice_demo.group_hka_allow_emission"
+                        groups="facturacion_hka.group_hka_allow_emission"
                         invisible="hka_state != 'sent' or hka_email_sent"/>
                 <field name="hka_state" widget="statusbar" statusbar_visible="draft,sent,error"/>
             </xpath>
 
             <xpath expr="//sheet/notebook" position="inside">
-                <page string="HKA Facturación Electrónica" name="hka_einvoice" groups="hka_einvoice_demo.group_hka_allow_view">
+                <page string="HKA Facturación Electrónica" name="hka_einvoice" groups="facturacion_hka.group_hka_allow_view">
                     <group>
                         <field name="hka_reference_reason" invisible="move_type not in ('out_invoice', 'out_refund')"/>
                         <field name="hka_transaction_id" readonly="1"/>

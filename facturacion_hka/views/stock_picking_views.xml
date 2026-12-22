@@ -11,19 +11,19 @@
                         type="object"
                         string="Emitir Guía de Despacho HKA"
                         class="btn-primary"
-                        groups="hka_einvoice_demo.group_hka_allow_emission"
+                        groups="facturacion_hka.group_hka_allow_emission"
                         invisible="state != 'done' or hka_guia_state == 'sent'"/>
                 <button name="action_download_hka_guia_pdf"
                         type="object"
                         string="Descargar PDF Guía HKA"
                         class="btn-secondary"
-                        groups="hka_einvoice_demo.group_hka_allow_emission"
+                        groups="facturacion_hka.group_hka_allow_emission"
                         invisible="hka_guia_state != 'sent'"/>
                 <field name="hka_guia_state" widget="statusbar" statusbar_visible="draft,sent,error"/>
             </xpath>
 
             <xpath expr="//sheet/notebook" position="inside">
-                <page string="HKA Guía de Despacho" groups="hka_einvoice_demo.group_hka_allow_view">
+                <page string="HKA Guía de Despacho" groups="facturacion_hka.group_hka_allow_view">
                     <group>
                         <group string="Información de la Guía">
                             <field name="hka_guia_transaction_id" readonly="1"/>

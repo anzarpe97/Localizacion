@@ -1,6 +1,6 @@
 # -*- coding: UTF-8 -*-
-from odoo import models, fields, api, _ # type: ignore
-from odoo.exceptions import UserError # type: ignore
+from odoo import models, fields, api
+from odoo.exceptions import UserError
 import re
 
 
@@ -13,3 +13,4 @@ class ResCompany(models.Model):
     
     token_fdigital = fields.Char('Token', default='', store=True, readonly=False)
     url_fdigital = fields.Char('Url', default='', store=True, readonly=False)
+    

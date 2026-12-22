@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_hka_guia" model="ir.ui.view">
+        <field name="name">stock.picking.form.hka.guia</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_send_hka_guia"
+                        type="object"
+                        string="Emitir Guía de Despacho HKA"
+                        class="btn-primary"
+                        groups="hka_einvoice_demo.group_hka_allow_emission"
+                        invisible="state != 'done' or hka_guia_state == 'sent'"/>
+                <button name="action_download_hka_guia_pdf"
+                        type="object"
+                        string="Descargar PDF Guía HKA"
+                        class="btn-secondary"
+                        groups="hka_einvoice_demo.group_hka_allow_emission"
+                        invisible="hka_guia_state != 'sent'"/>
+                <field name="hka_guia_state" widget="statusbar" statusbar_visible="draft,sent,error"/>
+            </xpath>
+
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="HKA Guía de Despacho" groups="hka_einvoice_demo.group_hka_allow_view">
+                    <group>
+                        <group string="Información de la Guía">
+                            <field name="hka_guia_transaction_id" readonly="1"/>
+                            <field name="hka_guia_document_number" readonly="1"/>
+                            <field name="hka_guia_control_number" readonly="1"/>
+                            <field name="hka_guia_last_message" readonly="1" invisible="1"/>
+                        </group>
+                        <group string="PDF de la Guía">
+                            <field name="hka_guia_pdf_filename" invisible="1"/>
+                            <field name="hka_guia_pdf_file" filename="hka_guia_pdf_filename" widget="binary" readonly="1" invisible="not hka_guia_pdf_file"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="hka_guia_request_json" readonly="1" nolabel="1" widget="text" invisible="1"/>
+                        <field name="hka_guia_response_json" readonly="1" nolabel="1" widget="text" invisible="1"/>
+                    </group>
+                    <group string="Datos de la Guía de Despacho">
+                        <group>
+                            <field name="hka_motivo_traslado"/>
+                            <field name="hka_descripcion_servicio"/>
+                            <field name="hka_tipo_producto"/>
+                            <field name="hka_origen_producto"/>
+                            <field name="hka_peso_volumen_total"/>
+                            <field name="hka_destino_producto"/>
+                            <field name="hka_guia_observaciones" placeholder="Comentarios / Observaciones para la guía de despacho..."/>
+                        </group>
+                        <group string="Conductor">
+                            <field name="hka_conductor_nombre"/>
+                            <field name="hka_conductor_tipo_identificacion"/>
+                            <field name="hka_conductor_numero_identificacion"/>
+                            <field name="hka_conductor_tipo_licencia"/>
+                            <field name="hka_conductor_info_contacto"/>
+                        </group>
+                        <group string="Vehículo">
+                            <field name="hka_vehiculo_tipo"/>
+                            <field name="hka_vehiculo_numero_transporte"/>
+                            <field name="hka_vehiculo_placa"/>
+                        </group>
+                        <group string="Transportista">
+                            <field name="hka_transportista_razon_social"/>
+                            <field name="hka_transportista_numero_identificacion"/>
+                            <field name="hka_transportista_domicilio_fiscal"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

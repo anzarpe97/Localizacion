@@ -1,1 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_account_move_all,access_account_move_all,model_account_move,,1,1,1,1
+access_account_move_line_all,access_account_move_line_all,model_account_move_line,,1,1,1,1
+access_account_journal_all,access_account_journal_all,model_account_journal,,1,1,1,1
+access_res_partner_all,access_res_partner_all,model_res_partner,,1,1,1,1
+access_res_company_all,access_res_company_all,model_res_company,,1,1,1,1

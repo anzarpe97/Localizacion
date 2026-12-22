@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models, _ # type: ignore
+from odoo import api, fields, models, _
 
 
 class ResConfigSettings(models.TransientModel):
@@ -12,8 +12,6 @@ class ResConfigSettings(models.TransientModel):
     #Datos Factura digital
     token_fdigital = fields.Char('Token', help="Token de seguridad suministrado por el proveedor de servicio", related="company_id.token_fdigital", readonly=False)
     url_fdigital = fields.Char('Url', help="URL suministrado por el proveedor de servicio", related="company_id.url_fdigital", readonly=False)
-
-    
     
     @api.onchange('aplicar_fdigital')
     def _onchange_aplicar_fdigital(self):

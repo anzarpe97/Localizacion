@@ -1,0 +1,180 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <data>
+        <!-- Vista de Retención IVA Clientes - Agregar botones HKA -->
+        <record id="view_wh_iva_form_customer_hka" model="ir.ui.view">
+            <field name="name">account.wh.iva.form.customer.hka</field>
+            <field name="model">account.wh.iva</field>
+            <field name="inherit_id" ref="l10n_ve_full.view_wh_iva_form_customer"/>
+            <field name="arch" type="xml">
+                <header position="inside">
+                    <button name="action_send_hka_wh_iva" 
+                            string="Emitir Retención HKA" 
+                            type="object" 
+                            states="done" 
+                            class="oe_highlight"
+                            attrs="{'invisible': [('hka_state', '=', 'sent')]}"/>
+                    <button name="action_cancel_hka_wh_iva" 
+                            string="Cancelar en HKA" 
+                            type="object" 
+                            states="done" 
+                            attrs="{'invisible': [('hka_state', '!=', 'sent')]}"/>
+                    <button name="action_get_hka_wh_iva_info" 
+                            string="Consultar Info HKA" 
+                            type="object" 
+                            states="done"/>
+                </header>
+                <group position="inside">
+                    <group string="Información HKA" attrs="{'invisible': [('hka_state', '=', 'draft')]}">
+                        <field name="hka_state" readonly="1"/>
+                        <field name="hka_transaction_id" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_document_number" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_control_number" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_last_message" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                    </group>
+                </group>
+            </field>
+        </record>
+
+        <!-- Vista de Retención IVA Proveedores - Agregar botones HKA -->
+        <record id="view_wh_iva_form_hka" model="ir.ui.view">
+            <field name="name">account.wh.iva.form.hka</field>
+            <field name="model">account.wh.iva</field>
+            <field name="inherit_id" ref="l10n_ve_full.view_wh_iva_form"/>
+            <field name="arch" type="xml">
+                <header position="inside">
+                    <button name="action_send_hka_wh_iva" 
+                            string="Emitir Retención HKA" 
+                            type="object" 
+                            states="done" 
+                            class="oe_highlight"
+                            attrs="{'invisible': [('hka_state', '=', 'sent')]}"/>
+                    <button name="action_cancel_hka_wh_iva" 
+                            string="Cancelar en HKA" 
+                            type="object" 
+                            states="done" 
+                            attrs="{'invisible': [('hka_state', '!=', 'sent')]}"/>
+                    <button name="action_get_hka_wh_iva_info" 
+                            string="Consultar Info HKA" 
+                            type="object" 
+                            states="done"/>
+                </header>
+                <group position="inside">
+                    <group string="Información HKA" attrs="{'invisible': [('hka_state', '=', 'draft')]}">
+                        <field name="hka_state" readonly="1"/>
+                        <field name="hka_transaction_id" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_document_number" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_control_number" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_last_message" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                    </group>
+                </group>
+            </field>
+        </record>
+
+        <!-- Vista de Retención ISLR Clientes - Agregar botones HKA -->
+        <record id="view_islr_form_customers_hka" model="ir.ui.view">
+            <field name="name">account.wh.islr.doc.form.customers.hka</field>
+            <field name="model">account.wh.islr.doc</field>
+            <field name="inherit_id" ref="l10n_ve_full.view_islr_form_customers"/>
+            <field name="arch" type="xml">
+                <header position="inside">
+                    <button name="action_send_hka_wh_islr" 
+                            string="Emitir Retención HKA" 
+                            type="object" 
+                            states="done" 
+                            class="oe_highlight"
+                            attrs="{'invisible': [('hka_state', '=', 'sent')]}"/>
+                    <button name="action_cancel_hka_wh_islr" 
+                            string="Cancelar en HKA" 
+                            type="object" 
+                            states="done" 
+                            attrs="{'invisible': [('hka_state', '!=', 'sent')]}"/>
+                    <button name="action_get_hka_wh_islr_info" 
+                            string="Consultar Info HKA" 
+                            type="object" 
+                            states="done"/>
+                </header>
+                <group position="inside">
+                    <group string="Información HKA" attrs="{'invisible': [('hka_state', '=', 'draft')]}">
+                        <field name="hka_state" readonly="1"/>
+                        <field name="hka_transaction_id" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_document_number" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_control_number" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_last_message" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                    </group>
+                </group>
+            </field>
+        </record>
+
+        <!-- Vista de Retención ISLR Proveedores - Agregar botones HKA -->
+        <record id="view_wh_islr_form_suppliers_hka" model="ir.ui.view">
+            <field name="name">account.wh.islr.doc.form.suppliers.hka</field>
+            <field name="model">account.wh.islr.doc</field>
+            <field name="inherit_id" ref="l10n_ve_full.view_wh_islr_form_suppliers"/>
+            <field name="arch" type="xml">
+                <header position="inside">
+                    <button name="action_send_hka_wh_islr" 
+                            string="Emitir Retención HKA" 
+                            type="object" 
+                            states="done" 
+                            class="oe_highlight"
+                            attrs="{'invisible': [('hka_state', '=', 'sent')]}"/>
+                    <button name="action_cancel_hka_wh_islr" 
+                            string="Cancelar en HKA" 
+                            type="object" 
+                            states="done" 
+                            attrs="{'invisible': [('hka_state', '!=', 'sent')]}"/>
+                    <button name="action_get_hka_wh_islr_info" 
+                            string="Consultar Info HKA" 
+                            type="object" 
+                            states="done"/>
+                </header>
+                <group position="inside">
+                    <group string="Información HKA" attrs="{'invisible': [('hka_state', '=', 'draft')]}">
+                        <field name="hka_state" readonly="1"/>
+                        <field name="hka_transaction_id" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_document_number" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_control_number" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                        <field name="hka_last_message" readonly="1" attrs="{'invisible': [('hka_state', '=', 'draft')]}"/>
+                    </group>
+                </group>
+            </field>
+        </record>
+
+        <!-- Vista de árbol Retención IVA - Agregar campo estado HKA -->
+        <record id="view_wh_iva_tree_hka" model="ir.ui.view">
+            <field name="name">account.wh.iva.tree.hka</field>
+            <field name="model">account.wh.iva</field>
+            <field name="inherit_id" ref="l10n_ve_full.view_wh_iva_tree"/>
+            <field name="arch" type="xml">
+                <field name="state" position="after">
+                    <field name="hka_state" widget="badge" decoration-success="hka_state == 'sent'" decoration-danger="hka_state == 'error'" optional="show"/>
+                </field>
+            </field>
+        </record>
+
+        <!-- Vista de árbol Retención ISLR Clientes - Agregar campo estado HKA -->
+        <record id="view_islr_tree_customers_hka" model="ir.ui.view">
+            <field name="name">account.wh.islr.doc.tree_customers.hka</field>
+            <field name="model">account.wh.islr.doc</field>
+            <field name="inherit_id" ref="l10n_ve_full.view_islr_tree_customers"/>
+            <field name="arch" type="xml">
+                <field name="state" position="after">
+                    <field name="hka_state" widget="badge" decoration-success="hka_state == 'sent'" decoration-danger="hka_state == 'error'" optional="show"/>
+                </field>
+            </field>
+        </record>
+
+        <!-- Vista de árbol Retención ISLR Proveedores - Agregar campo estado HKA -->
+        <record id="view_wh_islr_tree_suppliers_hka" model="ir.ui.view">
+            <field name="name">account.wh.islr.doc.tree_suppliers.hka</field>
+            <field name="model">account.wh.islr.doc</field>
+            <field name="inherit_id" ref="l10n_ve_full.view_wh_islr_tree_suppliers"/>
+            <field name="arch" type="xml">
+                <field name="state" position="after">
+                    <field name="hka_state" widget="badge" decoration-success="hka_state == 'sent'" decoration-danger="hka_state == 'error'" optional="show"/>
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>

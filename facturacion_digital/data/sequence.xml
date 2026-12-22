@@ -7,5 +7,22 @@
             <field name="padding">8</field>
             <field name="number_increment">1</field>
         </record>
+
+        <record id="seq_factura_digital_nota_debito" model="ir.sequence">
+            <field name="name">Control Interno de Facturacion Digital (Notas de Debito)</field>
+            <field name="code">factura.digital</field>
+            <field name="prefix">CIND</field>
+            <field name="padding">8</field>
+            <field name="number_increment">1</field>
+        </record>
+
+        <record id="seq_factura_digital_nota_credito" model="ir.sequence">
+            <field name="name">Control Interno de Facturacion Digital (Notas de Credito)</field>
+            <field name="code">factura.digital</field>
+            <field name="prefix">CINC</field>
+            <field name="padding">8</field>
+            <field name="number_increment">1</field>
+        </record>
+
     </data>
 </odoo>

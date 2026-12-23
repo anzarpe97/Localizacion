@@ -434,12 +434,17 @@ class AccountMove(models.Model):
         if clean_notes:
             _add_info("Observaciones", clean_notes)
 
-        # 5. Total Otra Moneda USD y Tasa BCV
+        # 5. Total Otra Moneda (Moneda Dual Ref.: USD / EUR / etc.) y Tasa BCV
         tasa_bcv = getattr(self, "tax_today", 0.0)
         try:
             tasa_bcv = float(tasa_bcv)
         except Exception:
             tasa_bcv = 0.0
+
+        otra_moneda_rec = getattr(self, "currency_id_dif", False) or getattr(self.company_id, "currency_id_dif", False)
+        otra_moneda_code = (otra_moneda_rec.name if otra_moneda_rec else "USD") or "USD"
+        if otra_moneda_code == "VEF":
+            otra_moneda_code = "VES"
 
         if tasa_bcv > 0:
             tc = Decimal(str(tasa_bcv))
@@ -453,7 +458,7 @@ class AccountMove(models.Model):
                         alicuota = "08.00"
 
                     monto_base_usd = _hka_round(monto / tc)
-                    # [1007] ValorTotalImp en USD = suma real de ValorIVA de items convertida a USD
+                    # [1007] ValorTotalImp en otra moneda = suma real de ValorIVA de items convertida
                     valor_imp_usd = _hka_round(items_iva_por_codigo.get(codigo, Decimal("0.00")) / tc)
 
                     impuestos_subtotal_usd.append({
@@ -464,7 +469,7 @@ class AccountMove(models.Model):
                     })
 
             totales_otra_moneda = {
-                "moneda": "USD",
+                "moneda": otra_moneda_code,
                 "tipoCambio": _hka_fmt_decimal(tc),
                 "montoGravadoTotal": _hka_fmt_decimal(_hka_round(monto_gravado_reportado / tc)),
                 "montoExentoTotal": _hka_fmt_decimal(_hka_round(monto_exento_reportado / tc)),
